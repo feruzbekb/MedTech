@@ -1,0 +1,26 @@
+[project]
+name = "medtech"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "feruzb", email = """
+feruzbekb090@gmail.com
+git config --list
+git config --global user.email feruzbekb090@gmail.com""" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.165.0",
+    "jinja2>=3.1.6",
+    "python-multipart>=0.0.34",
+    "sqlalchemy>=2.1.9",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+medtech = "medtech:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

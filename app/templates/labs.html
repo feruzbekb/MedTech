@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block page_title %}Tahlil natijalari{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-slate-100">
+        <h3 class="font-semibold text-slate-800">Laboratoriya tahlillari</h3>
+        <p class="text-xs text-slate-500 mt-1">Me'yordan chetga chiqqan ko'rsatkichlar alohida rangda ajratilgan</p>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                    <th class="py-3.5 px-6">Tahlil turi</th>
+                    <th class="py-3.5 px-6">Sana</th>
+                    <th class="py-3.5 px-6">Natija</th>
+                    <th class="py-3.5 px-6">Me'yor (Norma)</th>
+                    <th class="py-3.5 px-6">Holati</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+                {% for lab in labs %}
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-4 px-6 font-semibold text-slate-800">{{ lab.test_name }}</td>
+                    <td class="py-4 px-6 text-slate-500">{{ lab.test_date }}</td>
+                    <td class="py-4 px-6 font-bold {{ 'text-slate-800' if lab.is_normal else 'text-red-600' }}">{{ lab.result_value }}</td>
+                    <td class="py-4 px-6 text-slate-500">{{ lab.normal_range }}</td>
+                    <td class="py-4 px-6">
+                        {% if lab.is_normal %}
+                            <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">Normada</span>
+                        {% else %}
+                            <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700">Me'yordan farqli</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

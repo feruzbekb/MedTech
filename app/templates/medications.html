@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block page_title %}Ichiladigan dorilar{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+            <h3 class="font-semibold text-slate-800">Shifokor tayinlagan dorilar jadvali</h3>
+            <p class="text-xs text-slate-500 mt-1">Har bir dorini ichganingizdan so'ng holatini belgilab boring</p>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                    <th class="py-3.5 px-6">Dori nomi</th>
+                    <th class="py-3.5 px-6">Qanchadan (Doza)</th>
+                    <th class="py-3.5 px-6">Nechchi mahal</th>
+                    <th class="py-3.5 px-6">Muddati</th>
+                    <th class="py-3.5 px-6 text-right">Bugungi holat</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+                {% for med in meds %}
+                <tr class="hover:bg-slate-50/70">
+                    <td class="py-4 px-6 font-semibold text-slate-800">{{ med.name }}</td>
+                    <td class="py-4 px-6 text-slate-600">{{ med.dosage }}</td>
+                    <td class="py-4 px-6 text-slate-600">{{ med.frequency }}</td>
+                    <td class="py-4 px-6 text-slate-500">{{ med.duration }}</td>
+                    <td class="py-4 px-6 text-right">
+                        <form action="/medications/toggle/{{ med.id }}" method="post" class="inline">
+                            {% if med.taken_today %}
+                                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-green-100 text-green-700 hover:bg-green-200 transition">
+                                    <i class="fa-solid fa-check mr-1"></i> Ichildi
+                                </button>
+                            {% else %}
+                                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-100 text-amber-700 hover:bg-amber-200 transition">
+                                    Ichish kerak
+                                </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -397,7 +397,9 @@ def read_payments(request: Request, db: Session = Depends(get_db)):
 
 
 @app.post("/payments/pay/{payment_id}")
-def pay_invoice(payment_id: int, method: str = Form(...), request: Request = Depends(), db: Session = Depends(get_db)):
+@app.post("/payments/pay/{payment_id}")
+@app.post("/payments/pay/{payment_id}")
+def pay_invoice(payment_id: int, request: Request, method: str = Form(...), db: Session = Depends(get_db)):
     user = get_current_user(request, db)
     if not user:
         return RedirectResponse(url="/login", status_code=303)
@@ -408,7 +410,6 @@ def pay_invoice(payment_id: int, method: str = Form(...), request: Request = Dep
         payment.method = method
         db.commit()
     return RedirectResponse(url="/payments", status_code=303)
-
 
 @app.get("/chat", response_class=HTMLResponse)
 def read_chat(request: Request, db: Session = Depends(get_db)):

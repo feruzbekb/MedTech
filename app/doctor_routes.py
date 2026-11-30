@@ -68,8 +68,8 @@ def doctor_dashboard(request: Request, db: Session = Depends(get_db)):
 @router.post("/appointments/status/{app_id}")
 def update_appointment_status(
     app_id: int,
+    request: Request,
     status: str = Form(...),
-    request: Request = Depends(),
     db: Session = Depends(get_db),
 ):
     user, doctor = get_current_doctor(request, db)
@@ -173,6 +173,7 @@ def doctor_prescribe_page(request: Request, saved: bool = False, db: Session = D
 
 @router.post("/prescribe/submit")
 def doctor_prescribe_submit(
+    request: Request,
     patient_id: int = Form(...),
     diagnosis: str = Form(...),
     notes: str = Form(...),
@@ -180,7 +181,6 @@ def doctor_prescribe_submit(
     dosage: str = Form(""),
     frequency: str = Form(""),
     duration: str = Form(""),
-    request: Request = Depends(),
     db: Session = Depends(get_db),
 ):
     user, doctor = get_current_doctor(request, db)
@@ -213,11 +213,11 @@ def doctor_prescribe_submit(
 @router.post("/patient/{patient_id}/add-medication")
 def doctor_add_medication(
     patient_id: int,
+    request: Request,
     name: str = Form(...),
     dosage: str = Form(...),
     frequency: str = Form(...),
     duration: str = Form(...),
-    request: Request = Depends(),
     db: Session = Depends(get_db),
 ):
     user, doctor = get_current_doctor(request, db)
@@ -239,9 +239,9 @@ def doctor_add_medication(
 @router.post("/patient/{patient_id}/add-history")
 def doctor_add_history(
     patient_id: int,
+    request: Request,
     diagnosis: str = Form(...),
     notes: str = Form(...),
-    request: Request = Depends(),
     db: Session = Depends(get_db),
 ):
     user, doctor = get_current_doctor(request, db)
@@ -263,11 +263,11 @@ def doctor_add_history(
 @router.post("/patient/{patient_id}/add-lab")
 def doctor_add_lab(
     patient_id: int,
+    request: Request,
     test_name: str = Form(...),
     result_value: str = Form(...),
     normal_range: str = Form(...),
     is_normal: str = Form("true"),
-    request: Request = Depends(),
     db: Session = Depends(get_db),
 ):
     user, doctor = get_current_doctor(request, db)
@@ -329,8 +329,8 @@ def doctor_chat_page(
 @router.post("/chat/send/{patient_id}")
 def doctor_send_chat(
     patient_id: int,
+    request: Request,
     text: str = Form(...),
-    request: Request = Depends(),
     db: Session = Depends(get_db),
 ):
     user, doctor = get_current_doctor(request, db)
@@ -371,12 +371,12 @@ def doctor_profile_page(request: Request, saved: bool = False, db: Session = Dep
 
 @router.post("/profile/update")
 def doctor_profile_update(
+    request: Request,
     full_name: str = Form(...),
     specialty: str = Form(...),
     experience: str = Form(...),
     room: str = Form(...),
     price: int = Form(...),
-    request: Request = Depends(),
     db: Session = Depends(get_db),
 ):
     user, doctor = get_current_doctor(request, db)

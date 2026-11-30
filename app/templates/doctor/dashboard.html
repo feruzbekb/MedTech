@@ -1,0 +1,86 @@
+{% extends "doctor/doctor_base.html" %}
+{% block page_title %}Qabullar va Bemorlar ro'yxati{% endblock %}
+
+{% block content %}
+<!-- Statistika kartalari -->
+<div class="grid grid-cols-3 gap-4 mb-6">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Kutilayotgan navbatlar</p>
+        <p class="text-2xl font-bold text-amber-600 mt-1">{{ waiting_count }}</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Qabul yakunlangan</p>
+        <p class="text-2xl font-bold text-green-600 mt-1">{{ done_count }}</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Jami bemorlar</p>
+        <p class="text-2xl font-bold text-indigo-600 mt-1">{{ patients | length }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Chap ustun: Mening qabulimga yozilgan navbatlar -->
+    <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-semibold text-slate-800 mb-4">Mening qabulimga yozilgan bemorlar</h3>
+        
+        {% if appointments %}
+            <div class="space-y-3">
+                {% for app in appointments %}
+                <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-800 text-sm">{{ app.patient_name }}</span>
+                            <span class="px-2 py-0.5 text-[11px] font-medium rounded-full {{ 'bg-green-100 text-green-700' if app.status == 'Yakunlandi' else 'bg-amber-100 text-amber-700' }}">
+                                {{ app.status }}
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            <i class="fa-regular fa-calendar mr-1"></i> {{ app.appointment_date }} &nbsp;|&nbsp;
+                            <i class="fa-regular fa-clock mr-1"></i> {{ app.appointment_time }}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <a href="/doctor/patient/{{ app.user_id }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3 py-2 rounded-lg transition">
+                            Tibbiy karta / Retsept
+                        </a>
+                        {% if app.status != 'Yakunlandi' %}
+                        <form action="/doctor/appointments/status/{{ app.id }}" method="post">
+                            <input type="hidden" name="status" value="Yakunlandi">
+                            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-xs font-medium px-2.5 py-2 rounded-lg transition" title="Qabulni yakunlash">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-sm text-slate-400 py-6 text-center">Hozircha sizning qabulingizga navbatga yozilgan bemorlar yo'q.</p>
+        {% endif %}
+    </div>
+
+    <!-- O'ng ustun: Klinikaning barcha bemorlari bazasi -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm h-fit">
+        <h3 class="font-semibold text-slate-800 mb-3">Barcha bemorlar bazasi</h3>
+        {% if patients %}
+            <div class="divide-y divide-slate-100">
+                {% for p in patients %}
+                <div class="py-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-800">{{ p.full_name }}</p>
+                        <p class="text-xs text-slate-400">{{ p.phone }} • {{ p.blood_type }}</p>
+                    </div>
+                    <a href="/doctor/patient/{{ p.id }}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                        Ochish →
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-xs text-slate-400">Hali bemorlar ro'yxatdan o'tmagan.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

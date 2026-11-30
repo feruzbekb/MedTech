@@ -1,0 +1,48 @@
+{% extends "doctor/doctor_base.html" %}
+{% block page_title %}Shifokor profili va Sozlamalar{% endblock %}
+
+{% block content %}
+<div class="max-w-xl bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+    <h3 class="font-semibold text-slate-800 mb-1">Shifokor xizmat ma'lumotlari</h3>
+    <p class="text-xs text-slate-500 mb-5">Bu ma'lumotlar bemorlar katalogida ko'rinadi</p>
+
+    {% if saved %}
+    <div class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-green-700 text-xs font-medium">
+        <i class="fa-solid fa-check mr-1"></i> Profil ma'lumotlari muvaffaqiyatli yangilandi!
+    </div>
+    {% endif %}
+
+    <form action="/doctor/profile/update" method="post" class="space-y-4">
+        <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">To'liq ism-familiya</label>
+            <input type="text" name="full_name" value="{{ doctor.full_name }}" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Mutaxassislik</label>
+                <input type="text" name="specialty" value="{{ doctor.specialty }}" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Ish tajribasi</label>
+                <input type="text" name="experience" value="{{ doctor.experience }}" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Xona raqami</label>
+                <input type="text" name="room" value="{{ doctor.room }}" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Qabul narxi (so'm)</label>
+                <input type="number" name="price" value="{{ doctor.price }}" step="10000" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm">
+            </div>
+        </div>
+
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm transition">
+            O'zgarishlarni saqlash
+        </button>
+    </form>
+</div>
+{% endblock %}

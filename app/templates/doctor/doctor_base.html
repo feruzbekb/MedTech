@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="manifest" href="/static/manifest.json">
+    <title>MedClinic PRO — Shifokor Kabineti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+    <div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-20 hidden lg:hidden"></div>
+
+    <div class="flex min-h-screen">
+        <!-- SHIFOKOR YON MENYUSI -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-30 w-64 bg-slate-900 text-slate-200 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
+            <!-- Logo -->
+            <div class="h-14 flex items-center justify-between px-5 border-b border-slate-800 shrink-0">
+                <a href="/doctor/dashboard" class="flex items-center gap-2.5 text-lg font-bold text-white">
+                    <i class="fa-solid fa-stethoscope text-indigo-400"></i>
+                    <span>MedClinic <span class="text-xs font-normal text-indigo-400">PRO</span></span>
+                </a>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Menyu bo'limlari -->
+            <nav class="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+                <!-- 1-guruh: QABUL VA BEMORLAR -->
+                <div class="space-y-1">
+                    <p class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Qabul bo'limi</p>
+                    
+                    <a href="/doctor/dashboard" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium {{ 'bg-indigo-600 text-white' if active_page == 'dashboard' else 'text-slate-300 hover:bg-slate-800' }}">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-calendar-check w-4 text-center"></i> Qabuldagi bemorlar</span>
+                        {% if badges and badges.waiting_count > 0 %}
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500 text-slate-950">{{ badges.waiting_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <a href="/doctor/patients" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ 'bg-indigo-600 text-white' if active_page == 'patients' else 'text-slate-300 hover:bg-slate-800' }}">
+                        <i class="fa-solid fa-hospital-user w-4 text-center"></i> Bemorlar bazasi
+                    </a>
+
+                    <a href="/doctor/prescribe" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ 'bg-indigo-600 text-white' if active_page == 'prescribe' else 'text-slate-300 hover:bg-slate-800' }}">
+                        <i class="fa-solid fa-file-prescription w-4 text-center"></i> Retsept va Tashxis
+                    </a>
+                </div>
+
+                <!-- 2-guruh: ALOQA VA TELEMEDITSINA -->
+                <div class="space-y-1">
+                    <p class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Aloqa</p>
+
+                    <a href="/doctor/chat" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ 'bg-indigo-600 text-white' if active_page == 'chat' else 'text-slate-300 hover:bg-slate-800' }}">
+                        <i class="fa-solid fa-comments w-4 text-center"></i> Bemorlar bilan chat
+                    </a>
+                </div>
+
+                <!-- 3-guruh: SHAXSIY KABINET -->
+                <div class="space-y-1">
+                    <p class="px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Sozlamalar</p>
+
+                    <a href="/doctor/profile" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ 'bg-indigo-600 text-white' if active_page == 'profile' else 'text-slate-300 hover:bg-slate-800' }}">
+                        <i class="fa-solid fa-user-gear w-4 text-center"></i> Shifokor profili
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Shifokor ma'lumotlari kartasi -->
+            <div class="mx-3 mb-3 p-3 rounded-xl bg-slate-800/80 border border-slate-700">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-indigo-400 font-semibold">{{ doctor.specialty }}</span>
+                    <span class="text-slate-400">{{ doctor.room }}</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">Qabul narxi: <b>{{ "{:,}".format(doctor.price) }} so'm</b></p>
+            </div>
+
+            <!-- Pastki profil qismi -->
+            <div class="p-3.5 border-t border-slate-800 bg-slate-950/40 shrink-0">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                            {{ user.full_name[0] | upper }}
+                        </div>
+                        <div class="truncate">
+                            <p class="text-sm font-semibold text-white truncate">{{ user.full_name }}</p>
+                            <p class="text-[11px] text-slate-400">Tajriba: {{ doctor.experience }}</p>
+                        </div>
+                    </div>
+                    <a href="/logout" class="text-slate-400 hover:text-red-400 p-2 rounded-lg transition" title="Tizimdan chiqish">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ASOSIY KONTENT -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-4 sticky top-0 z-10">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <h1 class="text-base font-semibold text-slate-800">{% block page_title %}Shifokor ish stoli{% endblock %}</h1>
+                </div>
+
+                <a href="/doctor/prescribe" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-3 py-2 rounded-lg transition">
+                    + Retsept yozish
+                </a>
+            </header>
+
+            <main class="flex-1 p-4 lg:p-6 max-w-6xl w-full mx-auto">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth >= 1024) {
+                sidebar.classList.toggle('lg:hidden');
+            } else {
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

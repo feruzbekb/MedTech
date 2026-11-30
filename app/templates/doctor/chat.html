@@ -1,0 +1,65 @@
+{% extends "doctor/doctor_base.html" %}
+{% block page_title %}Bemorlar bilan onlayn chat{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 h-[75vh]">
+    <!-- Chap ustun: Bemorlar ro'yxati -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-y-auto p-3">
+        <p class="text-xs font-bold text-slate-400 uppercase px-2 mb-2">Bemorlar</p>
+        <div class="space-y-1">
+            {% for p in patients %}
+            <a href="/doctor/chat?patient_id={{ p.id }}" class="block p-3 rounded-lg text-sm {{ 'bg-indigo-50 text-indigo-700 font-semibold' if selected_patient and selected_patient.id == p.id else 'hover:bg-slate-50 text-slate-700' }}">
+                <p class="truncate">{{ p.full_name }}</p>
+                <p class="text-[11px] text-slate-400 font-normal">{{ p.phone }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- O'ng ustun: Chat oynasi -->
+    <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col">
+        {% if selected_patient %}
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-semibold text-slate-800 text-sm">{{ selected_patient.full_name }}</h3>
+                    <p class="text-xs text-slate-400">Qon guruhi: {{ selected_patient.blood_type }} • Allergiya: {{ selected_patient.allergies }}</p>
+                </div>
+                <a href="/doctor/patient/{{ selected_patient.id }}" class="text-xs font-medium text-indigo-600 hover:underline">
+                    Tibbiy kartani ochish →
+                </a>
+            </div>
+
+            <div class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/50">
+                {% for msg in messages %}
+                    {% if msg.sender == 'doctor' %}
+                    <div class="flex justify-end">
+                        <div class="bg-indigo-600 text-white rounded-2xl rounded-br-none px-4 py-2.5 max-w-xs sm:max-w-md text-sm">
+                            <p>{{ msg.text }}</p>
+                            <p class="text-[10px] text-indigo-200 text-right mt-1">{{ msg.time }}</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="flex justify-start">
+                        <div class="bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-bl-none px-4 py-2.5 max-w-xs sm:max-w-md text-sm shadow-sm">
+                            <p>{{ msg.text }}</p>
+                            <p class="text-[10px] text-slate-400 mt-1">{{ msg.time }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <form action="/doctor/chat/send/{{ selected_patient.id }}" method="post" class="p-3 border-t border-slate-100 flex gap-2">
+                <input type="text" name="text" placeholder="Bemorga javob yozing..." required class="flex-1 border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-indigo-500">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        {% else %}
+            <div class="flex-1 flex items-center justify-center text-sm text-slate-400">
+                Hozircha bemorlar yo'q.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

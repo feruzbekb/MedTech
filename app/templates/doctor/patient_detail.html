@@ -1,0 +1,136 @@
+{% extends "doctor/doctor_base.html" %}
+{% block page_title %}Bemor kartasi: {{ patient.full_name }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="/doctor/dashboard" class="text-xs font-medium text-indigo-600 hover:underline">
+        <i class="fa-solid fa-arrow-left mr-1"></i> Orqaga (Qabullar ro'yxatiga)
+    </a>
+</div>
+
+{% if saved %}
+<div class="mb-5 p-3.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-medium">
+    <i class="fa-solid fa-circle-check mr-1"></i> Ma'lumot muvaffaqiyatli saqlandi va bemorning shaxsiy kabinetida ko'rindi!
+</div>
+{% endif %}
+
+<!-- Bemorning asosiy tibbiy kartasi -->
+<div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">
+            {{ patient.full_name[0] | upper }}
+        </div>
+        <div>
+            <h2 class="font-bold text-slate-800 text-base">{{ patient.full_name }}</h2>
+            <p class="text-xs text-slate-500">Tel: {{ patient.phone }} • Tug'ilgan sana: {{ patient.birth_date }}</p>
+        </div>
+    </div>
+    <div class="flex gap-3 text-xs">
+        <div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200">
+            <span class="text-slate-400 block">Qon guruhi</span>
+            <b class="text-slate-800">{{ patient.blood_type }}</b>
+        </div>
+        <div class="px-3 py-2 rounded-lg bg-red-50/70 border border-red-100">
+            <span class="text-red-400 block">Allergiya</span>
+            <b class="text-red-700">{{ patient.allergies }}</b>
+        </div>
+    </div>
+</div>
+
+<!-- 3 TA TAYINLOV FORMASI (DORI, TASHXIS, TAHLIL) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+    <!-- 1. Yangi dori (retsept) yozish -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-semibold text-slate-800 text-sm mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-pills text-indigo-600"></i> Dori (Retsept) yozish
+        </h3>
+        <form action="/doctor/patient/{{ patient.id }}/add-medication" method="post" class="space-y-2.5">
+            <input type="text" name="name" placeholder="Dori nomi (masalan: Paratsetamol)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <input type="text" name="dosage" placeholder="Dozasi (masalan: 500 mg, 1 tab)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <input type="text" name="frequency" placeholder="Tartibi (masalan: Kuniga 3 mahal)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <input type="text" name="duration" placeholder="Muddati (masalan: 5 kun)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg text-xs transition">
+                + Retseptni yuborish
+            </button>
+        </form>
+    </div>
+
+    <!-- 2. Tashxis va maslahat yozish -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-semibold text-slate-800 text-sm mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-file-medical text-teal-600"></i> Tashxis va Maslahat
+        </h3>
+        <form action="/doctor/patient/{{ patient.id }}/add-history" method="post" class="space-y-2.5">
+            <input type="text" name="diagnosis" placeholder="Tashxis (masalan: O'tkir bronxit)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <textarea name="notes" rows="4" placeholder="Shifokor tavsiyalari va parhez maslahatlari..." required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
+            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 rounded-lg text-xs transition">
+                + Kasallik tarixiga qo'shish
+            </button>
+        </form>
+    </div>
+
+    <!-- 3. Tahlil natijasini kiritish -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-semibold text-slate-800 text-sm mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-flask-vial text-amber-600"></i> Tahlil natijasini kiritish
+        </h3>
+        <form action="/doctor/patient/{{ patient.id }}/add-lab" method="post" class="space-y-2.5">
+            <input type="text" name="test_name" placeholder="Tahlil nomi (masalan: Qand miqdori)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <input type="text" name="result_value" placeholder="Natija (masalan: 5.4 mmol/l)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <input type="text" name="normal_range" placeholder="Me'yor (masalan: 3.5 - 5.5 mmol/l)" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <select name="is_normal" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                <option value="true">Holati: Me'yorda (Normal)</option>
+                <option value="false">Holati: Me'yordan chetda (E'tibor bering)</option>
+            </select>
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 rounded-lg text-xs transition">
+                + Tahlilni yuklash
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- BEMORNING AVVALGI TARIXI VA TAYINLANGAN DORILARI -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-semibold text-slate-800 text-sm mb-3">Kasallik tarixi yozuvlari</h3>
+        <div class="space-y-3">
+            {% for h in history %}
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="flex justify-between text-xs text-slate-400">
+                    <span>{{ h.doctor_name }}</span>
+                    <span>{{ h.visit_date }}</span>
+                </div>
+                <p class="font-bold text-slate-800 text-sm mt-1">{{ h.diagnosis }}</p>
+                <p class="text-xs text-slate-600 mt-1">{{ h.notes }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-semibold text-slate-800 text-sm mb-3">Tayinlangan dorilar va Tahlillar</h3>
+        <div class="space-y-2.5 mb-4">
+            {% for m in meds %}
+            <div class="p-3 rounded-lg border border-slate-100 flex justify-between items-center text-xs">
+                <div>
+                    <b class="text-slate-800">{{ m.name }}</b> ({{ m.dosage }})
+                    <p class="text-slate-500">{{ m.frequency }} • {{ m.duration }}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded {{ 'bg-green-100 text-green-700' if m.taken_today else 'bg-slate-100 text-slate-500' }}">
+                    {{ 'Bugun ichdi' if m.taken_today else 'Ichmagan' }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="space-y-2 border-t border-slate-100 pt-3">
+            {% for l in labs %}
+            <div class="flex justify-between items-center text-xs">
+                <span class="text-slate-700">{{ l.test_name }} ({{ l.test_date }})</span>
+                <span class="font-bold {{ 'text-green-600' if l.is_normal else 'text-red-600' }}">{{ l.result_value }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

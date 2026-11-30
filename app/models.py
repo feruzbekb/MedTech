@@ -8,16 +8,44 @@ class User(Base):
     full_name = Column(String)
     phone = Column(String, unique=True, index=True)
     hashed_password = Column(String)
+    role = Column(String, default="patient")  # "patient" yoki "doctor"
+    birth_date = Column(String, default="1998-05-15")
+    blood_type = Column(String, default="A(II) Rh+")
+    allergies = Column(String, default="Yo'q")
+
+class Doctor(Base):
+    __tablename__ = "doctors"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    full_name = Column(String)
+    specialty = Column(String)
+    experience = Column(String)
+    rating = Column(String, default="5.0")
+    price = Column(Integer)
+    room = Column(String)
+
+class ServiceItem(Base):
+    __tablename__ = "services"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String)
+    category = Column(String)
+    price = Column(Integer)
+    duration = Column(String)
 
 class Appointment(Base):
     __tablename__ = "appointments"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"))
-    doctor_name = Column(String, index=True)
+    doctor_id = Column(Integer, ForeignKey("doctors.id"), nullable=True)
+    patient_name = Column(String)
+    doctor_name = Column(String)
     specialty = Column(String)
     appointment_date = Column(String)
     appointment_time = Column(String)
+    price = Column(Integer, default=150000)
     status = Column(String, default="Kutilmoqda")
 
 class Medication(Base):
@@ -51,3 +79,33 @@ class LabResult(Base):
     result_value = Column(String)
     normal_range = Column(String)
     is_normal = Column(Boolean, default=True)
+
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    service_name = Column(String)
+    amount = Column(Integer)
+    date = Column(String)
+    method = Column(String, default="Payme")
+    status = Column(String, default="To'lanmagan")
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    sender = Column(String)  # "patient" yoki "doctor"
+    text = Column(Text)
+    time = Column(String)
+
+class FamilyMember(Base):
+    __tablename__ = "family_members"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    full_name = Column(String)
+    relation = Column(String)
+    birth_date = Column(String)
+    blood_type = Column(String)

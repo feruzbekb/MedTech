@@ -12,12 +12,12 @@
 <body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
 
     <div class="bg-white w-full max-w-md rounded-2xl shadow-sm border border-slate-200 p-6">
-        <div class="text-center mb-6">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-teal-50 text-teal-600 text-2xl mb-3">
-                <i class="fa-solid fa-user-plus"></i>
+        <div class="text-center mb-5">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-teal-50 text-teal-600 text-2xl mb-2">
+                <i class="fa-solid fa-heart-pulse"></i>
             </div>
             <h1 class="text-xl font-bold text-slate-800">Ro'yxatdan o'tish</h1>
-            <p class="text-xs text-slate-500 mt-1">Yangi bemor profilini yarating</p>
+            <p class="text-xs text-slate-500 mt-1">Tizimdagi rolingizni tanlang</p>
         </div>
 
         {% if error %}
@@ -26,32 +26,94 @@
         </div>
         {% endif %}
 
-        <form action="/register" method="post" class="space-y-4">
+        <!-- Rol tanlash tugmalari -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5">
+            <button type="button" id="btn-patient" onclick="selectRole('patient')" class="py-2 text-xs font-semibold rounded-lg bg-white text-teal-700 shadow-sm transition">
+                <i class="fa-solid fa-user mr-1"></i> Bemor sifatida
+            </button>
+            <button type="button" id="btn-doctor" onclick="selectRole('doctor')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition">
+                <i class="fa-solid fa-user-doctor mr-1"></i> Shifokor sifatida
+            </button>
+        </div>
+
+        <form action="/register" method="post" class="space-y-3.5">
+            <input type="hidden" name="role" id="role-input" value="patient">
+
             <div>
                 <label class="block text-xs font-medium text-slate-700 mb-1">To'liq ism-familiyangiz</label>
-                <input type="text" name="full_name" placeholder="Masalan: Feruzbek Karimov" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-teal-500">
+                <input type="text" name="full_name" placeholder="Masalan: Dr. Aliyev Sardor" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-teal-500">
             </div>
 
             <div>
                 <label class="block text-xs font-medium text-slate-700 mb-1">Telefon raqam (Login)</label>
-                <input type="text" name="phone" placeholder="+998901234567" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-teal-500">
+                <input type="text" name="phone" placeholder="+998901234567" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-teal-500">
+            </div>
+
+            <!-- Faqat Shifokor tanlanganda ochiladigan maydonlar -->
+            <div id="doctor-fields" class="hidden space-y-3.5 pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Mutaxassislik</label>
+                        <select name="specialty" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500">
+                            <option value="Terapevt">Terapevt</option>
+                            <option value="Kardiolog">Kardiolog</option>
+                            <option value="Nevropatolog">Nevropatolog</option>
+                            <option value="LOR">LOR</option>
+                            <option value="Stomatolog">Stomatolog</option>
+                            <option value="Pediatr">Pediatr</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Ish tajribasi</label>
+                        <input type="text" name="experience" value="5 yil" placeholder="Masalan: 8 yil" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Xona raqami</label>
+                        <input type="text" name="room" value="105-xona" placeholder="105-xona" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Qabul narxi (so'm)</label>
+                        <input type="number" name="price" value="150000" step="10000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-teal-500">
+                    </div>
+                </div>
             </div>
 
             <div>
                 <label class="block text-xs font-medium text-slate-700 mb-1">Parol o'ylab toping</label>
-                <input type="password" name="password" placeholder="Kamida 4 ta belgi" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-teal-500">
+                <input type="password" name="password" placeholder="Kamida 4 ta belgi" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-teal-500">
             </div>
 
-            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 rounded-lg text-sm transition">
+            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 rounded-lg text-sm transition mt-2">
                 Ro'yxatdan o'tish
             </button>
         </form>
 
-        <p class="text-center text-xs text-slate-500 mt-6">
+        <p class="text-center text-xs text-slate-500 mt-5">
             Allaqachon ro'yxatdan o'tganmisiz? 
             <a href="/login" class="text-teal-600 font-medium hover:underline">Tizimga kirish</a>
         </p>
     </div>
 
+    <script>
+        function selectRole(role) {
+            document.getElementById('role-input').value = role;
+            const btnPatient = document.getElementById('btn-patient');
+            const btnDoctor = document.getElementById('btn-doctor');
+            const docFields = document.getElementById('doctor-fields');
+
+            if (role === 'doctor') {
+                btnDoctor.className = "py-2 text-xs font-semibold rounded-lg bg-white text-teal-700 shadow-sm transition";
+                btnPatient.className = "py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition";
+                docFields.classList.remove('hidden');
+            } else {
+                btnPatient.className = "py-2 text-xs font-semibold rounded-lg bg-white text-teal-700 shadow-sm transition";
+                btnDoctor.className = "py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800 transition";
+                docFields.classList.add('hidden');
+            }
+        }
+    </script>
 </body>
 </html>

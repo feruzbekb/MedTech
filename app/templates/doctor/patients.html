@@ -1,0 +1,43 @@
+{% extends "doctor/doctor_base.html" %}
+{% block page_title %}Bemorlar bazasi{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+            <h3 class="font-semibold text-slate-800">Ro'yxatdan o'tgan bemorlar</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Har bir bemorning kasallik tarixi, tahlillari va retseptlarini ko'rish</p>
+        </div>
+        <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full w-fit">
+            Jami: {{ patients | length }} nafar bemor
+        </span>
+    </div>
+
+    {% if patients %}
+    <div class="divide-y divide-slate-100">
+        {% for p in patients %}
+        <div class="p-4 px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                    {{ p.full_name[0] | upper }}
+                </div>
+                <div>
+                    <h4 class="font-semibold text-slate-800 text-sm">{{ p.full_name }}</h4>
+                    <p class="text-xs text-slate-500">
+                        Tel: {{ p.phone }} • Qon guruhi: <b>{{ p.blood_type }}</b> • Allergiya: <span class="text-red-600">{{ p.allergies }}</span>
+                    </p>
+                </div>
+            </div>
+            <a href="/doctor/patient/{{ p.id }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium px-4 py-2 rounded-lg transition text-center">
+                Tibbiy kartani ochish →
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-sm text-slate-400">
+        Hozircha tizimda ro'yxatdan o'tgan bemorlar yo'q.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

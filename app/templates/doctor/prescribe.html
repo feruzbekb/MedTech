@@ -1,0 +1,70 @@
+{% extends "doctor/doctor_base.html" %}
+{% block page_title %}Retsept va Tashxis yozish{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+    <h3 class="font-semibold text-slate-800 mb-1">Bemorga elektron retsept va xulosa yozish</h3>
+    <p class="text-xs text-slate-500 mb-5">Yuborilgan ma'lumotlar darhol bemorning shaxsiy kabinetida ko'rinadi</p>
+
+    {% if saved %}
+    <div class="mb-5 p-3.5 rounded-lg bg-green-50 border border-green-200 text-green-700 text-xs font-medium">
+        <i class="fa-solid fa-circle-check mr-1"></i> Tashxis va retsept bemorga muvaffaqiyatli yuborildi!
+    </div>
+    {% endif %}
+
+    {% if patients %}
+    <form action="/doctor/prescribe/submit" method="post" class="space-y-4">
+        <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Bemorni tanlang</label>
+            <select name="patient_id" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                {% for p in patients %}
+                <option value="{{ p.id }}">{{ p.full_name }} ({{ p.phone }} — {{ p.blood_type }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+            <p class="text-xs font-bold text-indigo-600 uppercase mb-2">1. Tashxis va Maslahat (Kasallik tarixi)</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Tashxis</label>
+                    <input type="text" name="diagnosis" placeholder="Masalan: O'tkir respirator infeksiya" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Shifokor tavsiyasi va izoh</label>
+                    <textarea name="notes" rows="3" placeholder="Parhez, kun tartibi va umumiy maslahatlar..." required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+            <p class="text-xs font-bold text-teal-600 uppercase mb-2">2. Dori tayinlash (Ixtiyoriy)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Dori nomi</label>
+                    <input type="text" name="med_name" placeholder="Masalan: Amoksitsillin" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Dozasi</label>
+                    <input type="text" name="dosage" placeholder="Masalan: 500 mg (1 kapsula)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Ichish tartibi</label>
+                    <input type="text" name="frequency" placeholder="Masalan: Kuniga 3 mahal" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Davomiyligi</label>
+                    <input type="text" name="duration" placeholder="Masalan: 7 kun" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm transition">
+            Retsept va Tashxisni tasdiqlash
+        </button>
+    </form>
+    {% else %}
+    <p class="text-sm text-slate-400">Hozircha bazada bemorlar mavjud emas.</p>
+    {% endif %}
+</div>
+{% endblock %}
